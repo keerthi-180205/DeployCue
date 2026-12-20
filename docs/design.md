@@ -60,13 +60,16 @@ If one identity with full power did both jobs, anyone who hacks the running app 
 
 | Step | Command | Inputs | Returns | What can fail |
 |------|---------|--------|---------|---------------|
-| Create ECR repository | | | | |
-| Build Docker image | | | | |
-| Push image to ECR | | | | |
-| Read container logs | | | | |
+| Create ECR repository | `aws ecr create-repository --repository-name <name> --region <region>` | `repository-name` (req), `region`, `registry-id`, `tags`, `image-tag-mutability` | `registryId`, `repositoryName`, `repositoryArn`, `repositoryUri` | Exists, invalid name, no permission, quota limit, bad region/creds |
+| Build Docker image | `docker build -t <name>:<tag> -f <Dockerfile> <path>` | `path` (req), `tag`, `file`, `platform` | Exit code, build logs, local image ID | Daemon down, missing Dockerfile/path, `RUN`/syntax error, pull fail, wrong arch, `.env` leak |
+| Push image to ECR | `aws ecr get-login-password --region <region> \| docker login --username AWS --password-stdin <registry>`, `docker tag <local> <repo-uri>:<tag>`, `docker push <repo-uri>:<tag>` | `region`, `registry`, `local-image`, `repo-uri`, `tag` (all req) | Exit code, push logs, image digest | No/expired creds (12h token), wrong region/URI, no permission, network drop, immutable tag exists |
+| Read container logs | `docker logs --tail <n> <container>` (optional: `--since <time>`) | `container` (req), `tail`, `since`, `timestamps` | Exit code, stdout/stderr log lines | Missing container, daemon down, huge output, secret leak, prompt injection |
 
 Sources I used:
--
+- AWS CLI v2 `ecr create-repository`: https://docs.aws.amazon.com/cli/latest/reference/ecr/create-repository.html
+- Docker `image build`: https://docs.docker.com/reference/cli/docker/image/build/
+- AWS ECR pushing a Docker image: https://docs.aws.amazon.com/AmazonECR/latest/userguide/docker-push-ecr-image.html
+- Docker `container logs`: https://docs.docker.com/reference/cli/docker/container/logs/
 
 ---
 
