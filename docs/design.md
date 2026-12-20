@@ -1,7 +1,7 @@
 # DeployCue Design Document
 
 > Written by me, in my own words. Update it at every checkpoint.
-> Status: Phase 0 (workflow) -> Phase 1 (tools)
+> Status: Phase 0 complete -> Phase 1 (tools)
 
 ---
 
@@ -119,4 +119,4 @@ Sources I used:
 
 | Checkpoint | Date | Result | Gaps to fix |
 |------------|------|--------|-------------|
-| Phase 0: workflow | | | |
+| Phase 0: workflow | 2026-12-20 | Complete | SSM vs. SSH decision for EC2, scoped `iam:PassRole` note |
