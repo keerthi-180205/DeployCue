@@ -8,16 +8,16 @@ The LLM can only **propose** an action. Deterministic code **decides** whether i
 
 ## Status
 
-Currently in **Phase 1 (Tool Design)** — no runtime code yet.
+Currently finishing **Phase 0 (Foundations)**, about to start **Phase 1 (Agent core)**. See the [roadmap](./docs/roadmap.md).
 
-- [x] **Phase 0:** Mapped manual AWS deployment workflow (12 steps), 4-tier risk model, and Deployer vs. Runtime IAM identity split
-- [x] **Phase 1 (Task 2):** Researched real AWS CLI & Docker commands (`ecr create-repository`, `docker build`, ECR login/tag/push, `docker logs`)
-- [ ] **Phase 1 (Next):** Choose generic vs. specific tools, draft tool schemas, and document threats/guardrails
-- [ ] **Phase 2+:** Project scaffolding and implementation
+- [x] **Phase 0:** Mapped manual AWS deployment workflow, 4-tier risk model, Deployer vs. Runtime IAM identity split, command research, stack decisions, and project scaffolding (`src/` layout, pytest, ruff)
+- [ ] **Phase 1:** Agent loop and typed AWS/Docker tools
+- [ ] **Phase 2+:** Safety layer, end-to-end MVP, then the SaaS platform
 
 ## Documentation
 
-- [Design Document](./docs/design.md) — workflow, risk tiers, IAM identities, command research, and checkpoint log
+- [Roadmap](./docs/roadmap.md) — phased plan from MVP to launched SaaS
+- [Design Document](./docs/design.md) — workflow, risk tiers, IAM identities, command research, tool-design decisions, stack decisions, and checkpoint log
 
 ## License
 

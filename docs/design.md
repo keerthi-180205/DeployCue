@@ -75,17 +75,18 @@ Sources I used:
 
 ## 5. Design decision: one generic tool vs many specific tools
 
-**My choice:**
+**My choice:** Option B. Many small, typed tools. The model never gets a generic `run_command` tool. (Drafted by the mentor on 2026-12-25 as a recommendation. Confirm or challenge it.)
 
 | Point | Option A: generic `run_command` | Option B: many small tools |
 |-------|---------------------------------|----------------------------|
-| Control | | |
-| Approval | | |
-| Audit | | |
-| Prompt injection | | |
-| Effort to build | | |
+| Control | The model can run anything the shell allows, so the only limit is what you can detect in a command string. | The model can only do what a tool allows, and each tool has a fixed set of typed inputs. |
+| Approval | Hard. You must parse free text to decide the tier (`rm -rf`, `aws ec2 terminate-instances`, pipes, aliases). Easy to get wrong. | Easy. Each tool has a fixed tier, so the policy engine just looks it up. |
+| Audit | A log of raw strings that are hard to query or explain to a customer. | A structured record per call: tool name, inputs, tier, decision, result. |
+| Prompt injection | Dangerous. A tricked model can run any command with whatever permissions the deployer has. | Limited. A tricked model can only call the existing tools, and Tier 3 and 4 still need approval. |
+| Effort to build | Fast to start. | More work up front (one function and one schema per tool), but it pays off in safety and testing. |
 
 **My reasoning (5-8 lines):**
+The core principle says the LLM proposes and the code decides. Code can only decide well when it can understand the proposal. A tool call with a name and typed inputs (`push_image(repo, tag)`) is easy to classify, approve, log and test. A free-text shell command is not, and a mistake there can delete resources or leak secrets. So the model gets small tools only, and each tool runs a fixed command with an argument list (no shell string). If we later need an escape hatch for an unusual case, it will be a separate tool with the highest tier that always needs approval.
 
 
 ---
@@ -120,3 +121,25 @@ Sources I used:
 | Checkpoint | Date | Result | Gaps to fix |
 |------------|------|--------|-------------|
 | Phase 0: workflow | 2026-12-20 | Complete | SSM vs. SSH decision for EC2, scoped `iam:PassRole` note |
+
+---
+
+## 10. Stack decisions (Phase 0)
+
+Each decision has a reason, so you can defend it in an interview. Revisit a decision only with a written reason.
+
+| Area | Decision | Why | Revisit when |
+|------|----------|-----|--------------|
+| Language | Python 3.12 | Your base language, and boto3 is first-class | Never for the MVP |
+| Agent loop | Anthropic Messages API with tool use, and **our own loop** | Teaches orchestration properly, and gives full control to put the policy check between "model proposes" and "tool runs" | Phase 3, if the Agent SDK saves real work without weakening the policy check |
+| Tool inputs and outputs | Pydantic models | Typed validation of what the model sends, and structured results back | Never |
+| AWS actions | boto3 (the Python AWS library) | Returns structured data, so no parsing of CLI text; testable with mocks | Never for the MVP |
+| Infrastructure | Plain boto3 calls for the MVP; evaluate Terraform in Phase 3 | Keeps Phase 1 and 2 small. Terraform gives a reviewable plan, which we may want for approvals and teardown | Phase 3 |
+| Docker | `docker` CLI called with an argument list (no shell string) | Simple, and matches the commands in section 4 | Never for the MVP |
+| Testing and quality | pytest and ruff | Standard, fast, small | Never |
+| Packaging | `pyproject.toml` with a `src/` layout | Standard modern layout; tests import the real package | Never |
+| Backend, DB, frontend | Decided in Phase 4 (proposal: FastAPI, PostgreSQL, React) | Not needed for the MVP | Phase 4 |
+
+### Open decisions carried forward
+- SSM (AWS Systems Manager) versus SSH for running commands on EC2 (from the Phase 0 checkpoint).
+- Scoped `iam:PassRole` for the deployer identity.
